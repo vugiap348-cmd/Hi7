@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài Luyện Tập AZOTA – Công Nghệ 12 – Đề 5</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap');
+:root{
+  --pri:#1a3a6b; --acc:#e84545; --gold:#d97706;
+  --bg:#eef1f8; --card:#fff; --text:#1c2340; --muted:#6b7a99; --border:#d8dff0;
+  --green:#15803d; --red:#dc2626;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+#hdr{background:linear-gradient(135deg,#1a3a6b,#0d1e40);color:#fff;padding:12px 20px 8px;position:sticky;top:0;z-index:300;box-shadow:0 3px 18px rgba(0,0,0,.35);}
+.hdr-row{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.hdr-info h1{font-family:'Playfair Display',serif;font-size:1.05rem;}
+.hdr-info p{font-size:.68rem;opacity:.65;margin-top:2px;}
+#timerBox{background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.22);border-radius:9px;padding:5px 14px;text-align:center;min-width:96px;transition:background .3s,border-color .3s;}
+#timerBox.warn{background:rgba(234,88,12,.3);border-color:#fb923c;}
+#timerBox.danger{background:rgba(220,38,38,.38);border-color:#f87171;animation:pulse .9s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.t-lbl{font-size:.58rem;letter-spacing:1.4px;text-transform:uppercase;opacity:.7;}
+.t-val{font-size:1.5rem;font-weight:800;letter-spacing:3px;font-variant-numeric:tabular-nums;}
+.prog{height:3px;background:rgba(255,255,255,.14);margin-top:9px;}
+.prog-fill{height:100%;background:#fbbf24;transition:width .8s linear;border-radius:2px;}
+
+.scr{display:none;} .scr.on{display:block;}
+
+#scr-start{max-width:540px;margin:56px auto;padding:0 16px;}
+.s-card{background:var(--card);border-radius:18px;padding:36px 32px;box-shadow:0 8px 36px rgba(26,58,107,.13);}
+.badge-top{display:inline-block;background:var(--pri);color:#fff;font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:99px;margin-bottom:12px;}
+.s-card h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--pri);margin-bottom:5px;}
+.s-card .sub{color:var(--muted);font-size:.82rem;margin-bottom:20px;}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:22px;}
+.ig-item{background:var(--bg);border-radius:8px;padding:11px 13px;}
+.ig-item .lb{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px;}
+.ig-item .vl{font-weight:700;color:var(--pri);font-size:.88rem;}
+.inp-col{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.inp-col input{border:2px solid var(--border);border-radius:8px;padding:10px 13px;font-size:.9rem;font-family:inherit;outline:none;transition:border .2s;background:#fff;color:var(--text);}
+.inp-col input:focus{border-color:var(--pri);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:8px;font-family:inherit;font-weight:700;cursor:pointer;transition:all .18s;font-size:.9rem;}
+.btn-pri{background:var(--pri);color:#fff;padding:12px 26px;width:100%;}
+.btn-pri:hover{background:#0d1e40;transform:translateY(-1px);box-shadow:0 5px 16px rgba(26,58,107,.3);}
+.btn-red{background:var(--acc);color:#fff;padding:11px 24px;}
+.btn-red:hover{background:#c0272b;}
+
+#scr-quiz{max-width:900px;margin:0 auto;padding:20px 15px 90px;}
+.sec-hd{font-size:.66rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--pri);margin:26px 0 10px 2px;display:flex;align-items:center;gap:9px;}
+.sec-hd::after{content:'';flex:1;height:2px;background:var(--border);}
+.scoring-note{background:#fffbeb;border:1.5px solid #fde68a;border-radius:8px;padding:9px 13px;font-size:.78rem;color:#92400e;margin-bottom:13px;}
+
+.qc{background:var(--card);border-radius:11px;padding:18px 20px;margin-bottom:11px;box-shadow:0 2px 9px rgba(0,0,0,.05);border:2px solid transparent;transition:border-color .15s;}
+.qc.answered{border-color:#bfdbfe;}
+.q-no{font-size:.64rem;font-weight:700;color:var(--pri);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.q-txt{font-size:.93rem;line-height:1.72;margin-bottom:13px;}
+.q-txt b,.q-txt strong{color:var(--acc);}
+.passage{background:#f8faff;border-left:3px solid var(--pri);border-radius:0 7px 7px 0;padding:11px 14px;font-size:.87rem;line-height:1.78;margin-bottom:13px;color:#1e3060;}
+.dia{text-align:center;margin:10px 0;background:#f4f8ff;border-radius:8px;padding:14px;}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+@media(max-width:500px){.opts{grid-template-columns:1fr;}}
+.opt{display:flex;align-items:flex-start;gap:9px;border:2px solid var(--border);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:.87rem;line-height:1.55;transition:border-color .15s,background .15s;user-select:none;}
+.opt:hover{border-color:#93c5fd;background:#f0f7ff;}
+.opt.sel{border-color:var(--pri);background:#eff6ff;}
+.opt-key{font-weight:700;color:var(--pri);min-width:18px;flex-shrink:0;}
+
+.tf-list{display:flex;flex-direction:column;gap:7px;}
+.tf-row{display:flex;align-items:flex-start;gap:9px;border:2px solid var(--border);border-radius:8px;padding:9px 11px;font-size:.87rem;line-height:1.6;}
+.tf-key{font-weight:700;color:#1e40af;min-width:22px;flex-shrink:0;margin-top:1px;}
+.tf-text{flex:1;}
+.tf-btns{display:flex;gap:6px;flex-shrink:0;margin-top:1px;}
+.tf-btn{border:1.5px solid var(--border);border-radius:6px;padding:4px 11px;font-size:.76rem;font-weight:700;cursor:pointer;background:#fff;transition:all .15s;font-family:inherit;white-space:nowrap;}
+.tf-btn:hover{border-color:#93c5fd;background:#f0f7ff;}
+.tf-btn.t-sel{background:#dcfce7;border-color:#16a34a;color:#15803d;}
+.tf-btn.f-sel{background:#fee2e2;border-color:#dc2626;color:#dc2626;}
+
+.sub-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:2px solid var(--border);padding:10px 18px;z-index:200;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -3px 16px rgba(0,0,0,.1);}
+.sub-info{font-size:.8rem;color:var(--muted);}
+.sub-info strong{color:var(--text);}
+
+#scr-result{max-width:900px;margin:0 auto;padding:24px 15px 60px;}
+.res-hero{background:linear-gradient(135deg,#1a3a6b,#0d1e40);color:#fff;border-radius:15px;padding:28px 24px;margin-bottom:22px;text-align:center;box-shadow:0 8px 30px rgba(26,58,107,.25);}
+.res-hero h2{font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:4px;}
+.name-line{font-size:.8rem;opacity:.65;margin-bottom:10px;}
+.score-num{font-size:3.6rem;font-weight:800;color:#fbbf24;line-height:1;}
+.score-sub{font-size:.82rem;opacity:.68;margin-top:5px;}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;}
+.stat-box{background:rgba(255,255,255,.11);border-radius:9px;padding:12px 8px;}
+.stat-box .sv{font-size:1.45rem;font-weight:800;}
+.stat-box .sl{font-size:.62rem;opacity:.65;text-transform:uppercase;letter-spacing:.7px;margin-top:2px;}
+.rev-sec{margin-bottom:28px;}
+.rev-hd{font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--pri);margin-bottom:11px;display:flex;align-items:center;gap:8px;}
+.rev-hd::after{content:'';flex:1;height:2px;background:var(--border);}
+.rc{background:var(--card);border-radius:11px;padding:18px 20px;margin-bottom:11px;border-left:4px solid var(--border);box-shadow:0 2px 9px rgba(0,0,0,.05);}
+.rc.ok{border-left-color:var(--green);}
+.rc.bad{border-left-color:var(--red);}
+.rc.half{border-left-color:var(--gold);}
+.rc-no{font-size:.64rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;color:var(--muted);}
+.sc-badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:.68rem;font-weight:700;margin-bottom:9px;}
+.sc-ok{background:#dcfce7;color:#15803d;}
+.sc-half{background:#fef9c3;color:#a16207;}
+.sc-bad{background:#fee2e2;color:#dc2626;}
+.rc-qtxt{font-size:.89rem;line-height:1.7;margin-bottom:12px;}
+.rc-passage{background:#f8faff;border-left:3px solid var(--pri);border-radius:0 6px 6px 0;padding:9px 12px;font-size:.83rem;line-height:1.75;margin-bottom:12px;color:#1e3060;}
+.ans-list{display:flex;flex-direction:column;gap:5px;}
+.ans-row{font-size:.85rem;padding:7px 11px;border-radius:6px;display:flex;align-items:flex-start;gap:7px;line-height:1.5;}
+.ans-row.a-ok{background:#f0fdf4;color:#15803d;}
+.ans-row.a-bad{background:#fef2f2;color:#dc2626;}
+.ans-row.a-miss{background:#f0fdf4;color:#15803d;border:1.5px dashed #86efac;}
+.atag{font-size:.62rem;font-weight:700;letter-spacing:.8px;padding:2px 6px;border-radius:4px;text-transform:uppercase;white-space:nowrap;flex-shrink:0;}
+.atag-ok{background:#dcfce7;color:#15803d;}
+.atag-bad{background:#fee2e2;color:#dc2626;}
+.atag-miss{background:#dcfce7;color:#15803d;}
+.tf-rev-row{font-size:.85rem;padding:7px 11px;border-radius:6px;display:flex;align-items:flex-start;gap:8px;line-height:1.55;margin-bottom:5px;}
+.tf-rev-row.tr-ok{background:#f0fdf4;}
+.tf-rev-row.tr-bad{background:#fef2f2;}
+.tr-tag{font-size:.62rem;font-weight:700;padding:2px 6px;border-radius:4px;flex-shrink:0;white-space:nowrap;margin-top:2px;}
+.tr-tag-ok{background:#dcfce7;color:#15803d;}
+.tr-tag-bad{background:#fee2e2;color:#dc2626;}
+.tr-ans{font-size:.78rem;color:var(--muted);flex-shrink:0;text-align:right;line-height:1.5;min-width:90px;}
+.res-actions{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-top:26px;}
+
+/* formula */
+.formula{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.95rem;margin:8px 0;}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.88rem;}
+.frac .num{border-bottom:1.5px solid currentColor;padding:0 4px 2px;}
+.frac .den{padding:2px 4px 0;}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="hdr-row">
+    <div class="hdr-info">
+      <h1>BÀI LUYỆN TẬP AZOTA</h1>
+      <p>Môn Công Nghệ Lớp 12 &nbsp;|&nbsp; Đề thi giữa học kì II (công nghiệp) – Đề 5</p>
+    </div>
+    <div id="timerBox">
+      <div class="t-lbl">Thời gian</div>
+      <div class="t-val" id="tval">45:00</div>
+    </div>
+  </div>
+  <div class="prog"><div class="prog-fill" id="progFill" style="width:100%"></div></div>
+</header>
+
+<!-- START -->
+<div class="scr on" id="scr-start">
+  <div id="scr-start-inner">
+    <div class="s-card">
+      <span class="badge-top">Công Nghệ 12</span>
+      <h2>Đề Kiểm Tra Giữa Kì II</h2>
+      <p class="sub">Đề 5 – Lĩnh vực Công nghiệp &amp; Điện tử</p>
+      <div class="ig">
+        <div class="ig-item"><div class="lb">Tổng số câu</div><div class="vl">28 câu</div></div>
+        <div class="ig-item"><div class="lb">Thời gian</div><div class="vl">45 phút</div></div>
+        <div class="ig-item"><div class="lb">Phần I (câu 1–24)</div><div class="vl">Trắc nghiệm, 0,25đ/câu</div></div>
+        <div class="ig-item"><div class="lb">Phần II (câu 25–28)</div><div class="vl">Đúng / Sai, 4 ý/câu</div></div>
+      </div>
+      <div class="inp-col">
+        <input type="text" id="iname" placeholder="Họ và tên" autocomplete="off">
+        <input type="text" id="iclass" placeholder="Lớp" autocomplete="off">
+      </div>
+      <button class="btn btn-pri" onclick="startQuiz()">▶ &nbsp;Bắt đầu làm bài</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="scr" id="scr-quiz">
+  <div id="quiz-body"></div>
+  <div class="sub-bar">
+    <div class="sub-info">Đã trả lời: <strong id="doneCount">0</strong> / 28 câu</div>
+    <button class="btn btn-red" onclick="confirmSubmit()">📤 &nbsp;Nộp bài</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="scr" id="scr-result">
+  <div id="result-body"></div>
+</div>
+
+<script>
+/* ================================================================
+   PHẦN I – 24 câu trắc nghiệm (câu 1 → 24)
+   ans: 0=A,1=B,2=C,3=D
+   ================================================================ */
+const P1 = [
+  // Câu 1
+  { q:"John Ambrose Fleming phát minh ra van nhiệt điện vào năm",
+    opts:["1904.","1910.","1906.","1902."], ans:0 },
+  // Câu 2
+  { q:"Tivi kết nối internet có vai trò nào sau đây trong đời sống hiện đại?",
+    opts:["Giám sát và kiểm tra an ninh.",
+          "Tăng cường sức khỏe người dùng.",
+          "Giải trí và cung cấp thông tin mới.",
+          "Tự động hóa và điều khiển nhà cửa."], ans:2 },
+  // Câu 3
+  { q:"Phương án nào sau đây chỉ ra lí do các thiết bị điện tử lại quan trọng trong việc chăm sóc sức khỏe?",
+    opts:["Tăng chi phí điều trị cho bệnh nhân và gia đình.",
+          "Giúp tăng thời gian chữa bệnh cho bệnh nhân.",
+          "Giảm chất lượng dịch vụ y tế trong bệnh viện.",
+          "Giúp theo dõi và bảo vệ sức khỏe cộng đồng."], ans:3 },
+  // Câu 4
+  { q:"Thiết bị nào sau đây được ứng dụng kĩ thuật điện tử trong đời sống?",
+    opts:["Máy xay sinh tố.","Đèn pin cơ học.","Máy tính cá nhân.","Bình hoa trang trí."], ans:2 },
+  // Câu 5
+  { q:"Dịch vụ viễn thông được thực hiện trên nền tảng thiết bị điện tử nào sau đây?",
+    opts:["Điện thoại.","Bếp từ.","Máy chiếu.","Máy ghi âm."], ans:0 },
+  // Câu 6
+  { q:"Hệ thống tàu điện hiện đại thuộc loại hình dịch vụ nào sau đây trong ứng dụng kĩ thuật điện tử?",
+    opts:["Dịch vụ giao thông.","Dịch vụ viễn thông.","Dịch vụ tài chính.","Dịch vụ đào tạo."], ans:0 },
+  // Câu 7
+  { q:"Dịch vụ nào sau đây là ứng dụng nhắn tin và gọi điện phổ biến?",
+    opts:["Netflix.","Youtube.","Spotify.","Viber."], ans:3 },
+  // Câu 8
+  { q:"Phương thức nào dưới đây là thuận tiện nhất để kiểm tra số dư tài khoản ngân hàng tại Việt Nam khi đang ở nước ngoài?",
+    opts:["Sử dụng dịch vụ Internet Banking trực tuyến.",
+          "Gửi email đến ngân hàng tại Việt Nam để kiểm tra.",
+          "Nhờ người thân tại Việt Nam kiểm tra giúp tài khoản.",
+          "Đến ngân hàng nước ngoài gần nhất để kiểm tra."], ans:0 },
+  // Câu 9
+  { q:"Phương án nào sau đây chỉ ra chức năng của điện trở?",
+    opts:["Tăng cường điện áp.","Điều chỉnh dòng điện.","Ổn định điện áp.","Tạo ra điện năng."], ans:1 },
+  // Câu 10
+  { q:"Phương án nào sau đây chỉ ra ý nghĩa của điện trở có giá trị 50Ω?",
+    opts:["Giá trị của điện áp là 50V.",
+          "Công suất định mức là 50W.",
+          "Giá trị điện trở là 50 ohm.",
+          "Dòng điện định mức là 50A."], ans:2 },
+  // Câu 11
+  { q:"Phương án nào sau đây chỉ ra sự thay đổi của dung kháng khi điện dung của tụ điện tăng gấp đôi?",
+    opts:["Tăng một nửa.","Giảm một nửa.","Tăng một phần tư.","Giảm một phần tư."], ans:1 },
+  // Câu 12
+  { q:"Khi kiểm tra cuộn cảm, nếu <b>không</b> thấy giá trị hiển thị, cuộn cảm có thể",
+    opts:["bị cháy.","bị đứt.","bị chập.","bị rơi."], ans:1 },
+  // Câu 13
+  { q:"Diode là linh kiện được tạo thành từ hai lớp vật liệu bán dẫn nào sau đây?",
+    opts:["P và N.","P và K.","N và A.","A và K."], ans:0 },
+  // Câu 14
+  { q:"Phương án nào sau đây <b>không</b> thuộc IC sử dụng trong các thiết bị cảm biến?",
+    opts:["Cảm biến ánh sáng.","IC vi điều khiển.","Cảm biến nhiệt.","Cảm biến áp suất."], ans:1 },
+  // Câu 15
+  { q:"Transistor loại NPN dẫn dòng khi",
+    opts:["U<sub>BE</sub> &lt; U<sub>F</sub> và U<sub>CE</sub> &lt; 0.",
+          "U<sub>BE</sub> &gt; U<sub>F</sub> và U<sub>CE</sub> &lt; 0.",
+          "U<sub>BE</sub> &lt; U<sub>F</sub> và U<sub>CE</sub> &gt; 0.",
+          "U<sub>BE</sub> &gt; U<sub>F</sub> và U<sub>CE</sub> &gt; 0."], ans:3 },
+  // Câu 16
+  { q:"Transistor NPN và PNP khác nhau cơ bản ở điểm nào sau đây?",
+    opts:["Loại vật liệu bán dẫn được sử dụng.",
+          "Kích thước của các transistor trong mạch.",
+          "Chiều dòng điện trong transistor.",
+          "Loại chân tiếp xúc với dòng điện áp."], ans:2 },
+  // Câu 17
+  { q:"Tín hiệu tương tự là tín hiệu",
+    opts:["được tạo ra từ các sóng của vô tuyến.",
+          "tồn tại trong một khoảng thời gian ngắn.",
+          "có biên độ biến đổi liên tục theo thời gian.",
+          "có dạng sóng liên tục theo thời gian."], ans:2 },
+  // Câu 18
+  { q:"Phương án nào sau đây chỉ ra nhiệm vụ của mạch khuếch đại điện áp?",
+    opts:["Tăng biên độ tín hiệu ra.",
+          "Giảm độ nhiễu tín hiệu ra.",
+          "Giảm công suất tiêu thụ.",
+          "Ổn định điện áp đầu vào."], ans:0 },
+  // Câu 19
+  { q:"Phương án nào sau đây chỉ ra lí do sử dụng sóng mang tần số cao trong truyền thông vô tuyến?",
+    opts:["Tăng tốc độ truyền của thiết bị.",
+          "Tăng khả năng phát hiện tín hiệu yếu.",
+          "Bức xạ sóng điện từ truyền xa.",
+          "Giảm nhiễu trong khi truyền tín hiệu."], ans:2 },
+  // Câu 20
+  { q:"Hệ thống liên lạc VHF trên máy bay thường được sử dụng cho mục đích nào sau đây?",
+    opts:["Giao tiếp với các trạm mặt đất và kiểm soát không lưu.",
+          "Định vị máy bay trong điều kiện thời tiết xấu.",
+          "Liên lạc với các sân bay khi bay ở độ cao thấp.",
+          "Liên lạc giữa các phi công và các tiếp viên trong cabin."], ans:0 },
+  // Câu 21
+  { q:"Nguyên nhân nào sau đây chỉ ra kết quả đo tín hiệu điện áp tương tự từ nguồn cấp bị dao động mạnh?",
+    opts:["Thiết bị đo có độ chính xác cao.",
+          "Nhiệt độ môi trường ổn định.",
+          "Nguồn cấp bị nhiễm điện từ trường.",
+          "Độ ẩm trong môi trường thấp."], ans:2 },
+  // Câu 22
+  { q:"Công thức nào sau đây là đúng với mạch so sánh <b>không</b> đảo khi U<sub>vào</sub> &gt; U<sub>ngưỡng</sub>?",
+    opts:["U<sub>ra</sub> ≈ U<sub>cc</sub>.",
+          "U<sub>ra</sub> ≈ −U<sub>ngưỡng</sub>.",
+          "U<sub>ra</sub> ≈ −U<sub>cc</sub>.",
+          "U<sub>ra</sub> ≈ U<sub>ngưỡng</sub>."], ans:0 },
+  // Câu 23
+  { q:"Hệ số khuếch đại A của một khuếch đại thuật toán thường có giá trị trong khoảng",
+    opts:["10<sup>5</sup>.","10<sup>3</sup>.","10<sup>4</sup>.","10<sup>6</sup>."], ans:3 },
+  // Câu 24
+  { q:"Để giảm độ khuếch đại của mạch không đảo cần",
+    opts:["giảm giá trị R<sub>f</sub>.","thay R<sub>1</sub> bằng tụ điện.","thay R<sub>f</sub> bằng cuộn cảm.","tăng giá trị R<sub>f</sub>."], ans:0 }
+];
+
+/* ================================================================
+   PHẦN II – 4 câu đúng/sai (câu 25 → 28)
+   ans: [bool×4] = a,b,c,d
+   ================================================================ */
+const P2 = [
+  // Câu 25
+  { label:"Câu 25",
+    passage:"Sơ đồ chân của IC khuếch đại thuật toán LM741 được biểu diễn như hình, một loại khuếch đại sử dụng rộng rãi trong nhiều ứng dụng điện tử. IC LM741 có tổng cộng 8 chân. Chân 2 là lối vào đảo, trong khi chân 3 là lối vào không đảo. Tín hiệu ra sẽ được truyền qua chân 6. Nguồn cấp cho IC đến từ chân 7 là nguồn dương và chân 4 là nguồn âm. Hai chân 1 và 5 được sử dụng để điều chỉnh độ lệch của tín hiệu đầu ra, giúp giảm sai số. Chân 8 không được kết nối với chức năng cụ thể nào trong sơ đồ này.",
+    img:`<div class="dia">
+      <svg width="340" height="170" viewBox="0 0 340 170">
+        <!-- IC body -->
+        <rect x="100" y="30" width="140" height="110" rx="4" fill="#e8edf8" stroke="#1a3a6b" stroke-width="2"/>
+        <!-- Notch (hình bán nguyệt) ở bên trái trên cùng -->
+        <path d="M100,60 Q88,60 88,75 Q88,90 100,90" fill="#e8edf8" stroke="#1a3a6b" stroke-width="2"/>
+        <!-- Tên IC -->
+        <text x="170" y="82" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a3a6b">LM741</text>
+        <text x="170" y="98" text-anchor="middle" font-size="9" fill="#6b7a99">Op-Amp</text>
+
+        <!-- === CHÂN TRÁI (1→4 từ trên xuống) === -->
+        <!-- Chân 1: Offset Null -->
+        <line x1="60" y1="44" x2="100" y2="44" stroke="#333" stroke-width="1.5"/>
+        <text x="96" y="40" text-anchor="end" font-size="9" fill="#555">Offset</text>
+        <text x="56" y="48" text-anchor="end" font-size="10" font-weight="600" fill="#333">1</text>
+        <!-- Chân 2: Lối vào đảo (−) -->
+        <line x1="60" y1="66" x2="100" y2="66" stroke="#1a3a6b" stroke-width="1.8"/>
+        <text x="96" y="62" text-anchor="end" font-size="9" fill="#1a3a6b">Lối vào đảo</text>
+        <text x="56" y="70" text-anchor="end" font-size="10" font-weight="600" fill="#1a3a6b">2</text>
+        <!-- Chân 3: Lối vào không đảo (+) -->
+        <line x1="60" y1="88" x2="100" y2="88" stroke="#1a3a6b" stroke-width="1.8"/>
+        <text x="96" y="84" text-anchor="end" font-size="9" fill="#1a3a6b">Lối vào không đảo</text>
+        <text x="56" y="92" text-anchor="end" font-size="10" font-weight="600" fill="#1a3a6b">3</text>
+        <!-- Chân 4: Nguồn âm (−Vcc) -->
+        <line x1="60" y1="110" x2="100" y2="110" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="96" y="106" text-anchor="end" font-size="9" fill="#dc2626">Nguồn âm</text>
+        <text x="56" y="114" text-anchor="end" font-size="10" font-weight="600" fill="#dc2626">4</text>
+
+        <!-- === CHÂN PHẢI (8→5 từ trên xuống) === -->
+        <!-- Chân 8: N/C -->
+        <line x1="240" y1="44" x2="280" y2="44" stroke="#333" stroke-width="1.5"/>
+        <text x="244" y="40" font-size="9" fill="#555">N/C</text>
+        <text x="284" y="48" font-size="10" font-weight="600" fill="#333">8</text>
+        <!-- Chân 7: Nguồn dương (+Vcc) -->
+        <line x1="240" y1="66" x2="280" y2="66" stroke="#15803d" stroke-width="1.8"/>
+        <text x="244" y="62" font-size="9" fill="#15803d">Nguồn dương</text>
+        <text x="284" y="70" font-size="10" font-weight="600" fill="#15803d">7</text>
+        <!-- Chân 6: Lối ra -->
+        <line x1="240" y1="88" x2="280" y2="88" stroke="#1a3a6b" stroke-width="1.8"/>
+        <text x="244" y="84" font-size="9" fill="#1a3a6b">Lối ra</text>
+        <text x="284" y="92" font-size="10" font-weight="600" fill="#1a3a6b">6</text>
+        <!-- Chân 5: Offset Null -->
+        <line x1="240" y1="110" x2="280" y2="110" stroke="#333" stroke-width="1.5"/>
+        <text x="244" y="106" font-size="9" fill="#555">Offset</text>
+        <text x="284" y="114" font-size="10" font-weight="600" fill="#333">5</text>
+
+        <!-- Dấu − và + bên trong IC -->
+        <text x="112" y="70" font-size="14" font-weight="bold" fill="#1a3a6b">−</text>
+        <text x="112" y="92" font-size="14" font-weight="bold" fill="#1a3a6b">+</text>
+
+        <!-- Chú thích góc dưới -->
+        <text x="170" y="152" text-anchor="middle" font-size="9" fill="#6b7a99">Chân 4: nguồn âm &nbsp;|&nbsp; Chân 7: nguồn dương &nbsp;|&nbsp; Chân 6: lối ra</text>
+      </svg>
+    </div>`,
+    q:"Phát biểu dưới đây đúng hay sai?",
+    items:[
+      {k:"a", t:"Chân 4 của IC LM741 là nguồn dương."},
+      {k:"b", t:"Nếu chân 4 của IC LM741 không được kết nối với nguồn âm, IC sẽ vẫn hoạt động bình thường với chỉ nguồn dương."},
+      {k:"c", t:"Sử dụng chân 1 và chân 5 của IC LM741 để điều chỉnh độ lệch tín hiệu đầu ra nhằm giảm sai số."},
+      {k:"d", t:"Ứng dụng IC LM741 cho các mạch khuếch đại, mạch so sánh và bộ lọc tín hiệu nhờ tính ổn định và dễ sử dụng."}
+    ],
+    ans:[false,false,true,true]
+  },
+  // Câu 26
+  { label:"Câu 26",
+    passage:"Mạch cộng đảo là mạch điện tử quan trọng trong các ứng dụng xử lí tín hiệu. Sử dụng bộ khuếch đại thuật toán (op-amp) để cộng các tín hiệu đầu vào lại và tạo ra tín hiệu đầu ra đảo dấu. Tín hiệu đầu vào được đưa vào chân đảo của op-amp, khiến tín hiệu đầu ra có dấu ngược với đầu vào. Thường dùng để kết hợp các tín hiệu với độ lớn khác nhau, dựa trên giá trị của các điện trở trong mạch. Mạch cộng đảo có tính linh hoạt cao, giúp thay đổi biên độ tín hiệu mà không thay đổi pha. Việc điều chỉnh giá trị điện trở có thể kiểm soát mức độ ảnh hưởng của từng tín hiệu đầu vào.",
+    q:"Phát biểu dưới đây đúng hay sai?",
+    items:[
+      {k:"a", t:"Mạch cộng đảo được ứng dụng rộng rãi trong các hệ thống âm thanh, mạch điều khiển và thiết bị đo lường."},
+      {k:"b", t:"Tín hiệu đầu ra của mạch cộng đảo có cùng pha với tín hiệu đầu vào."},
+      {k:"c", t:"Nếu muốn mạch cộng đảo khuếch đại tín hiệu đầu vào lên gấp đôi, cần tăng giá trị của điện trở đầu vào."},
+      {k:"d", t:"Mạch cộng đảo chỉ có thể cộng tối đa hai tín hiệu đầu vào."}
+    ],
+    ans:[true,false,false,false]
+  },
+  // Câu 27
+  { label:"Câu 27",
+    passage:"IC (vi mạch tích hợp) có cấu trúc gồm nhiều chân (pin) và mỗi loại IC sẽ có số lượng chân cũng như chức năng khác nhau. Chân của IC thường được bố trí theo kiểu một hàng chân hoặc hai hàng chân như trong hình minh họa. Đối với IC có một hàng chân, các chân được đánh số từ trái sang phải khi nhìn từ mặt có ghi kí hiệu của IC. Với IC hai hàng chân, cách đánh số các chân bắt đầu từ bên trái, sau đó theo chiều ngược kim đồng hồ. Điều này giúp xác định và kết nối đúng các chân của IC vào mạch điện. Sử dụng tài liệu kĩ thuật là cần thiết để hiểu rõ các chức năng của từng chân IC.",
+    img:`<div class="dia">
+      <svg width="360" height="200" viewBox="0 0 360 200">
+
+        <!-- ===== IC ĐƠN HÀNG: ANS743 ===== -->
+        <!-- Label trái -->
+        <text x="8" y="28" font-size="9" fill="#555">Phải</text>
+        <text x="8" y="38" font-size="9" fill="#555">ra mặt</text>
+        <!-- IC body -->
+        <rect x="55" y="10" width="210" height="40" rx="4" fill="#dbeafe" stroke="#1a3a6b" stroke-width="2"/>
+        <text x="160" y="34" text-anchor="middle" font-size="12" font-weight="bold" fill="#1a3a6b">ANS743</text>
+        <!-- Chân từ trên xuống (8 chân): 1→8 trái sang phải -->
+        <!-- Pin 1 (chấm tròn đánh dấu) -->
+        <circle cx="75" cy="10" r="5" fill="#1a3a6b"/>
+        <text x="75" y="7" text-anchor="middle" font-size="9" fill="#1a3a6b">1</text>
+        <line x1="75" y1="0" x2="75" y2="10" stroke="#1a3a6b" stroke-width="1.5"/>
+        <!-- Pin 2–8 -->
+        <line x1="105" y1="0" x2="105" y2="10" stroke="#333" stroke-width="1.5"/>
+        <text x="105" y="7" text-anchor="middle" font-size="9" fill="#555">2</text>
+        <line x1="135" y1="0" x2="135" y2="10" stroke="#333" stroke-width="1.5"/>
+        <text x="135" y="7" text-anchor="middle" font-size="9" fill="#555">3</text>
+        <line x1="165" y1="0" x2="165" y2="10" stroke="#333" stroke-width="1.5"/>
+        <text x="165" y="7" text-anchor="middle" font-size="9" fill="#555">4</text>
+        <line x1="195" y1="0" x2="195" y2="10" stroke="#333" stroke-width="1.5"/>
+        <text x="195" y="7" text-anchor="middle" font-size="9" fill="#555">5</text>
+        <line x1="225" y1="0" x2="225" y2="10" stroke="#333" stroke-width="1.5"/>
+        <text x="225" y="7" text-anchor="middle" font-size="9" fill="#555">6</text>
+        <line x1="255" y1="0" x2="255" y2="10" stroke="#333" stroke-width="1.5"/>
+        <text x="255" y="7" text-anchor="middle" font-size="9" fill="#555">7</text>
+        <!-- Mũi tên chỉ chiều đọc số chân -->
+        <text x="290" y="28" font-size="9" fill="#6b7a99">1→8</text>
+        <text x="290" y="40" font-size="9" fill="#6b7a99">→</text>
+
+        <!-- ===== IC ĐÔI HÀNG: LA4138 ===== -->
+        <!-- Label trái -->
+        <text x="8" y="120" font-size="9" fill="#555">Đầu</text>
+        <!-- IC body -->
+        <rect x="55" y="100" width="210" height="55" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="160" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">LA4138</text>
+        <!-- Chấm tròn đánh dấu chân 1 (góc trên bên trái) -->
+        <circle cx="55" cy="115" r="6" fill="white" stroke="#15803d" stroke-width="2"/>
+        <!-- Hàng chân trên: 1→7 (trái sang phải) -->
+        <line x1="75" y1="90" x2="75" y2="100" stroke="#15803d" stroke-width="1.8"/>
+        <text x="75" y="87" text-anchor="middle" font-size="9" font-weight="bold" fill="#15803d">1</text>
+        <line x1="105" y1="90" x2="105" y2="100" stroke="#333" stroke-width="1.5"/>
+        <text x="105" y="87" text-anchor="middle" font-size="9" fill="#555">2</text>
+        <line x1="135" y1="90" x2="135" y2="100" stroke="#333" stroke-width="1.5"/>
+        <text x="135" y="87" text-anchor="middle" font-size="9" fill="#555">3</text>
+        <line x1="165" y1="90" x2="165" y2="100" stroke="#333" stroke-width="1.5"/>
+        <text x="165" y="87" text-anchor="middle" font-size="9" fill="#555">4</text>
+        <line x1="195" y1="90" x2="195" y2="100" stroke="#333" stroke-width="1.5"/>
+        <text x="195" y="87" text-anchor="middle" font-size="9" fill="#555">5</text>
+        <line x1="225" y1="90" x2="225" y2="100" stroke="#333" stroke-width="1.5"/>
+        <text x="225" y="87" text-anchor="middle" font-size="9" fill="#555">6</text>
+        <line x1="255" y1="90" x2="255" y2="100" stroke="#333" stroke-width="1.5"/>
+        <text x="255" y="87" text-anchor="middle" font-size="9" fill="#555">7</text>
+        <!-- Hàng chân dưới: 14→8 (trái sang phải, ngược kim đồng hồ) -->
+        <line x1="75" y1="155" x2="75" y2="165" stroke="#333" stroke-width="1.5"/>
+        <text x="75" y="174" text-anchor="middle" font-size="9" fill="#555">14</text>
+        <line x1="105" y1="155" x2="105" y2="165" stroke="#333" stroke-width="1.5"/>
+        <text x="105" y="174" text-anchor="middle" font-size="9" fill="#555">13</text>
+        <line x1="135" y1="155" x2="135" y2="165" stroke="#333" stroke-width="1.5"/>
+        <text x="135" y="174" text-anchor="middle" font-size="9" fill="#555">12</text>
+        <line x1="165" y1="155" x2="165" y2="165" stroke="#333" stroke-width="1.5"/>
+        <text x="165" y="174" text-anchor="middle" font-size="9" fill="#555">11</text>
+        <line x1="195" y1="155" x2="195" y2="165" stroke="#333" stroke-width="1.5"/>
+        <text x="195" y="174" text-anchor="middle" font-size="9" fill="#555">10</text>
+        <line x1="225" y1="155" x2="225" y2="165" stroke="#333" stroke-width="1.5"/>
+        <text x="225" y="174" text-anchor="middle" font-size="9" fill="#555">9</text>
+        <line x1="255" y1="155" x2="255" y2="165" stroke="#333" stroke-width="1.5"/>
+        <text x="255" y="174" text-anchor="middle" font-size="9" fill="#555">8</text>
+        <!-- Mũi tên ngược kim đồng hồ -->
+        <text x="290" y="120" font-size="9" fill="#6b7a99">1→7↓</text>
+        <text x="290" y="133" font-size="9" fill="#6b7a99">14←8</text>
+        <text x="290" y="146" font-size="9" fill="#6b7a99">↺ ngược</text>
+        <text x="290" y="159" font-size="9" fill="#6b7a99">KĐH</text>
+
+        <!-- Chú thích dưới cùng -->
+        <text x="160" y="192" text-anchor="middle" font-size="9" fill="#6b7a99">● = chân số 1 (góc trên bên trái)</text>
+      </svg>
+    </div>`,
+    q:"Phát biểu dưới đây đúng hay sai?",
+    items:[
+      {k:"a", t:"Việc đếm đúng chân IC là bước cơ bản trong thiết kế và ứng dụng mạch điện tử."},
+      {k:"b", t:"Trong thiết kế mạch âm thanh, đầu nối các chân tín hiệu của IC theo cách bất kì để tối ưu hóa hiệu suất âm thanh."},
+      {k:"c", t:"Chân số 1 của IC hai hàng chân luôn ở vị trí góc trên bên trái khi nhìn từ mặt có kí hiệu."},
+      {k:"d", t:"Tài liệu kĩ thuật của IC cung cấp đầy đủ thông tin về chức năng của từng chân."}
+    ],
+    ans:[true,false,true,true]
+  },
+  // Câu 28
+  { label:"Câu 28",
+    passage:"Mạch khuếch đại biên độ điện áp sử dụng transistor T làm phần tử chính để khuếch đại tín hiệu được biểu diễn như hình. Các điện trở R₁, R₂, Rᴄ, Rᴇ có vai trò quan trọng trong việc thiết lập chế độ hoạt động của transistor. Khi tín hiệu đi qua mạch, biên độ U_ra được khuếch đại lớn hơn và ngược pha so với biên độ U_vào. Hệ số khuếch đại của mạch được tính bằng công thức A = U_ra / U_vào. Thiết kế này đảm bảo tín hiệu đầu ra mạnh mẽ, đáp ứng yêu cầu khuếch đại mà vẫn giữ được tính toàn vẹn của tín hiệu gốc về tần số và pha.",
+    img:`<div class="dia">
+      <svg width="300" height="260" viewBox="0 0 300 260">
+
+        <!-- +Ucc nguồn trên -->
+        <line x1="185" y1="0" x2="185" y2="14" stroke="#333" stroke-width="1.5"/>
+        <text x="192" y="12" font-size="10" fill="#15803d">+U<tspan font-size="8" dy="2">CC</tspan></text>
+
+        <!-- RC (collector resistor) - thẳng đứng từ +Ucc xuống -->
+        <rect x="175" y="14" width="20" height="38" rx="3" fill="white" stroke="#333" stroke-width="1.8"/>
+        <text x="200" y="35" font-size="10" fill="#333">R<tspan font-size="8" dy="2">C</tspan></text>
+
+        <!-- R1 (phân áp trên) - thẳng đứng bên trái -->
+        <rect x="80" y="14" width="20" height="38" rx="3" fill="white" stroke="#333" stroke-width="1.8"/>
+        <text x="56" y="35" font-size="10" fill="#333">R<tspan font-size="8" dy="2">1</tspan></text>
+
+        <!-- Nối R1 và Rc với +Ucc (đường ngang trên) -->
+        <line x1="90" y1="14" x2="185" y2="14" stroke="#333" stroke-width="1.5"/>
+
+        <!-- Transistor NPN - collector ở trên, emitter ở dưới, base bên trái -->
+        <!-- Collector wire từ RC xuống transistor -->
+        <line x1="185" y1="52" x2="185" y2="115" stroke="#333" stroke-width="1.5"/>
+        <!-- Transistor body circle -->
+        <circle cx="185" cy="140" r="25" fill="white" stroke="#1a3a6b" stroke-width="2"/>
+        <!-- Base line (ngang từ trái vào) -->
+        <line x1="140" y1="140" x2="163" y2="140" stroke="#1a3a6b" stroke-width="2"/>
+        <!-- Vertical bar inside transistor -->
+        <line x1="163" y1="118" x2="163" y2="162" stroke="#1a3a6b" stroke-width="2.5"/>
+        <!-- Collector line (từ bar lên collector) -->
+        <line x1="163" y1="125" x2="185" y2="115" stroke="#1a3a6b" stroke-width="2"/>
+        <!-- Emitter line (từ bar xuống emitter, có mũi tên) -->
+        <line x1="163" y1="155" x2="185" y2="165" stroke="#1a3a6b" stroke-width="2"/>
+        <!-- Mũi tên emitter NPN -->
+        <polygon points="185,165 176,158 180,153" fill="#1a3a6b"/>
+        <!-- Chữ T -->
+        <text x="200" y="138" font-size="11" font-weight="bold" fill="#1a3a6b">T</text>
+
+        <!-- RE (emitter resistor) - từ emitter xuống GND -->
+        <line x1="185" y1="165" x2="185" y2="188" stroke="#333" stroke-width="1.5"/>
+        <rect x="175" y="188" width="20" height="32" rx="3" fill="white" stroke="#333" stroke-width="1.8"/>
+        <text x="200" y="207" font-size="10" fill="#333">R<tspan font-size="8" dy="2">E</tspan></text>
+        <line x1="185" y1="220" x2="185" y2="232" stroke="#333" stroke-width="1.5"/>
+
+        <!-- GND symbol -->
+        <line x1="168" y1="232" x2="202" y2="232" stroke="#333" stroke-width="2"/>
+        <line x1="173" y1="237" x2="197" y2="237" stroke="#333" stroke-width="1.6"/>
+        <line x1="178" y1="242" x2="192" y2="242" stroke="#333" stroke-width="1.2"/>
+
+        <!-- R2 (phân áp dưới) - từ điểm base xuống GND -->
+        <line x1="90" y1="52" x2="90" y2="100" stroke="#333" stroke-width="1.5"/>
+        <rect x="80" y="100" width="20" height="38" rx="3" fill="white" stroke="#333" stroke-width="1.8"/>
+        <text x="56" y="122" font-size="10" fill="#333">R<tspan font-size="8" dy="2">2</tspan></text>
+        <line x1="90" y1="138" x2="90" y2="232" stroke="#333" stroke-width="1.5"/>
+        <line x1="90" y1="232" x2="168" y2="232" stroke="#333" stroke-width="1.5"/>
+
+        <!-- Đường từ R1/R2 junction đến base qua tụ C -->
+        <!-- Junction point giữa R1 và R2 -->
+        <circle cx="90" cy="100" r="3" fill="#333"/>
+        <!-- Dây từ junction đến tụ C -->
+        <line x1="90" y1="140" x2="115" y2="140" stroke="#333" stroke-width="1.5"/>
+        <!-- Tụ C -->
+        <line x1="115" y1="130" x2="115" y2="150" stroke="#333" stroke-width="2.5"/>
+        <line x1="121" y1="130" x2="121" y2="150" stroke="#333" stroke-width="2.5"/>
+        <!-- Dây từ tụ đến base -->
+        <line x1="121" y1="140" x2="140" y2="140" stroke="#333" stroke-width="1.5"/>
+        <!-- Dây Uvào vào tụ C -->
+        <line x1="50" y1="140" x2="115" y2="140" stroke="#333" stroke-width="1.5"/>
+        <text x="10" y="136" font-size="10" fill="#1a3a6b">U<tspan font-size="8" dy="2">vào</tspan></text>
+        <circle cx="52" cy="140" r="3" fill="#1a3a6b"/>
+
+        <!-- Ura từ collector (điểm nối RC với collector) sang phải -->
+        <circle cx="185" cy="115" r="3" fill="#1a3a6b"/>
+        <line x1="185" y1="115" x2="240" y2="115" stroke="#333" stroke-width="1.5"/>
+        <text x="244" y="119" font-size="10" fill="#1a3a6b">U<tspan font-size="8" dy="2">ra</tspan></text>
+        <circle cx="242" cy="115" r="3" fill="#1a3a6b"/>
+
+        <!-- Chú thích tụ C -->
+        <text x="103" y="125" font-size="9" fill="#555">C</text>
+      </svg>
+    </div>`,
+    q:"Phát biểu dưới đây đúng hay sai?",
+    items:[
+      {k:"a", t:"Thiết kế mạch khuếch đại biên độ điện áp cho các ứng dụng di động, cần phải tối ưu hóa cả kích thước và hiệu suất để tiết kiệm năng lượng."},
+      {k:"b", t:"Sử dụng mạch khuếch đại biên độ điện áp trong hệ thống radar để tăng cường tín hiệu phản xạ từ các vật thể xa."},
+      {k:"c", t:"Điện trở R₁, R₂, Rᴄ, Rᴇ được sử dụng trong mạch để điều chỉnh hệ số khuếch đại."},
+      {k:"d", t:"Biên độ tín hiệu đầu ra U_ra trong mạch khuếch đại luôn nhỏ hơn biên độ tín hiệu đầu vào U_vào."}
+    ],
+    ans:[true,true,true,false]
+  }
+];
+
+/* ================================================================
+   STATE
+   ================================================================ */
+let p1ans, p2ans, ord1, ord2;
+let timerID=null, totalSec=45*60, remaining=totalSec, submitted=false;
+let sName="", sClass="";
+
+function shuffle(a){
+  const r=[...a];
+  for(let i=r.length-1;i>0;i--){const j=0|Math.random()*(i+1);[r[i],r[j]]=[r[j],r[i]];}
+  return r;
+}
+
+/* ================================================================
+   START
+   ================================================================ */
+function startQuiz(){
+  sName  = document.getElementById('iname').value.trim()||"Học sinh";
+  sClass = document.getElementById('iclass').value.trim()||"";
+  ord1   = shuffle([...Array(P1.length).keys()]);
+  ord2   = shuffle([...Array(P2.length).keys()]);
+  p1ans  = new Array(P1.length).fill(-1);
+  p2ans  = P2.map(()=>[null,null,null,null]);
+  renderQuiz();
+  showScr('scr-quiz');
+  startTimer();
+}
+
+/* ================================================================
+   RENDER
+   ================================================================ */
+function renderQuiz(){
+  const K=['A','B','C','D'];
+  let h='';
+
+  h+=`<div class="sec-hd">Phần I – Trắc nghiệm &nbsp;(Câu 1 – 24, mỗi câu 0,25 điểm)</div>`;
+  ord1.forEach((oi,di)=>{
+    const q=P1[oi];
+    h+=`<div class="qc" id="p1c${oi}">
+      <div class="q-no">Câu ${di+1} &nbsp;<span style="font-weight:400;color:var(--muted)">(câu ${oi+1} đề gốc)</span></div>
+      <div class="q-txt">${q.q}</div>${q.img||''}
+      <div class="opts">`;
+    q.opts.forEach((o,ki)=>{
+      h+=`<div class="opt" id="p1o${oi}_${ki}" onclick="pickP1(${oi},${ki})">
+        <span class="opt-key">${K[ki]}.</span><span>${o}</span></div>`;
+    });
+    h+=`</div></div>`;
+  });
+
+  h+=`<div class="sec-hd" style="margin-top:30px;">Phần II – Đúng / Sai &nbsp;(Câu 25 – 28)</div>
+  <div class="scoring-note">
+    <b>Thang điểm mỗi câu:</b> &nbsp;Đúng 1 ý = 0,1đ &nbsp;|&nbsp; Đúng 2 ý = 0,25đ &nbsp;|&nbsp; Đúng 3 ý = 0,5đ &nbsp;|&nbsp; Đúng 4 ý = 1,0đ
+  </div>`;
+
+  ord2.forEach((oi,di)=>{
+    const q=P2[oi];
+    const dispNo=P1.length+di+1;
+    h+=`<div class="qc" id="p2c${oi}">
+      <div class="q-no">Câu ${dispNo} &nbsp;<span style="font-weight:400;color:var(--muted)">(${q.label} đề gốc)</span></div>
+      <div class="passage">${q.passage}</div>${q.img||''}
+      <div class="q-txt">${q.q}</div>
+      <div class="tf-list">`;
+    q.items.forEach((it,ki)=>{
+      h+=`<div class="tf-row" id="p2row${oi}_${ki}">
+        <span class="tf-key">${it.k})</span>
+        <span class="tf-text">${it.t}</span>
+        <div class="tf-btns">
+          <button class="tf-btn" id="p2bt${oi}_${ki}" onclick="pickP2(${oi},${ki},true)">Đúng</button>
+          <button class="tf-btn" id="p2bf${oi}_${ki}" onclick="pickP2(${oi},${ki},false)">Sai</button>
+        </div>
+      </div>`;
+    });
+    h+=`</div></div>`;
+  });
+
+  document.getElementById('quiz-body').innerHTML=h;
+}
+
+/* ================================================================
+   CLICK HANDLERS
+   ================================================================ */
+function pickP1(qi,ki){
+  if(submitted) return;
+  P1[qi].opts.forEach((_,i)=>{
+    const el=document.getElementById(`p1o${qi}_${i}`);
+    if(el) el.classList.remove('sel');
+  });
+  p1ans[qi]=ki;
+  const el=document.getElementById(`p1o${qi}_${ki}`);
+  if(el) el.classList.add('sel');
+  const card=document.getElementById(`p1c${qi}`);
+  if(card) card.classList.add('answered');
+  updateDone();
+}
+function pickP2(qi,ki,val){
+  if(submitted) return;
+  p2ans[qi][ki]=val;
+  const bt=document.getElementById(`p2bt${qi}_${ki}`);
+  const bf=document.getElementById(`p2bf${qi}_${ki}`);
+  if(bt){bt.classList.remove('t-sel','f-sel'); if(val===true) bt.classList.add('t-sel');}
+  if(bf){bf.classList.remove('t-sel','f-sel'); if(val===false) bf.classList.add('f-sel');}
+  const card=document.getElementById(`p2c${qi}`);
+  if(card && p2ans[qi].some(v=>v!==null)) card.classList.add('answered');
+  updateDone();
+}
+function updateDone(){
+  const d1=p1ans.filter(x=>x>=0).length;
+  const d2=p2ans.filter(a=>a.some(v=>v!==null)).length;
+  document.getElementById('doneCount').textContent=d1+d2;
+}
+
+/* ================================================================
+   TIMER
+   ================================================================ */
+function startTimer(){
+  remaining=totalSec; drawTimer();
+  timerID=setInterval(()=>{
+    remaining--; drawTimer();
+    const pf=document.getElementById('progFill');
+    if(pf) pf.style.width=(remaining/totalSec*100)+'%';
+    if(remaining<=0){clearInterval(timerID);doSubmit(true);}
+  },1000);
+}
+function drawTimer(){
+  const m=String(Math.floor(remaining/60)).padStart(2,'0');
+  const s=String(remaining%60).padStart(2,'0');
+  const tv=document.getElementById('tval');
+  const tb=document.getElementById('timerBox');
+  if(tv) tv.textContent=`${m}:${s}`;
+  if(tb){
+    tb.classList.remove('warn','danger');
+    if(remaining<=60) tb.classList.add('danger');
+    else if(remaining<=300) tb.classList.add('warn');
+  }
+}
+
+/* ================================================================
+   SUBMIT
+   ================================================================ */
+function confirmSubmit(){
+  if(confirm('Bạn có chắc muốn nộp bài?')) doSubmit(false);
+}
+function doSubmit(auto){
+  clearInterval(timerID); submitted=true; showResults(auto);
+}
+
+/* ================================================================
+   SCORING
+   ================================================================ */
+function scoreP2(qi){
+  let right=0;
+  P2[qi].ans.forEach((c,i)=>{if(p2ans[qi][i]===c) right++;});
+  return {right, pts:[0,0.1,0.25,0.5,1.0][right]};
+}
+
+/* ================================================================
+   RESULTS
+   ================================================================ */
+function showResults(auto){
+  const K=['A','B','C','D'];
+  let p1sc=0;
+  p1ans.forEach((a,i)=>{if(a===P1[i].ans) p1sc+=0.25;});
+  let p2sc=0;
+  P2.forEach((_,i)=>{p2sc+=scoreP2(i).pts;});
+  const total=p1sc+p2sc;
+  const p1ok=p1ans.filter((a,i)=>a===P1[i].ans).length;
+  const used=totalSec-remaining;
+  const um=String(Math.floor(used/60)).padStart(2,'0');
+  const us=String(used%60).padStart(2,'0');
+  const grade=total>=8?'🏆 Xuất sắc':total>=6.5?'✅ Đạt':total>=5?'⚠️ Trung bình':'❌ Chưa đạt';
+
+  let h=`<div class="res-hero">
+    <h2>Kết Quả Bài Làm${auto?' (Hết giờ)':''}</h2>
+    <div class="name-line">${sName}${sClass?' – Lớp '+sClass:''}</div>
+    <div class="score-num">${total.toFixed(2)}</div>
+    <div class="score-sub">/ 10,00 điểm &nbsp;|&nbsp; ${grade}</div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="sv">${p1sc.toFixed(2)}đ</div><div class="sl">Phần I (/6,00đ)</div></div>
+      <div class="stat-box"><div class="sv">${p2sc.toFixed(2)}đ</div><div class="sl">Phần II (/4,00đ)</div></div>
+      <div class="stat-box"><div class="sv">${um}:${us}</div><div class="sl">Thời gian</div></div>
+    </div>
+  </div>`;
+
+  h+=`<div class="rev-sec">
+    <div class="rev-hd">Chữa đáp án – Phần I &nbsp;(${p1ok} / ${P1.length} câu đúng)</div>`;
+  ord1.forEach((oi,di)=>{
+    const q=P1[oi]; const ua=p1ans[oi]; const ok=ua===q.ans;
+    h+=`<div class="rc ${ok?'ok':'bad'}">
+      <div class="rc-no">Câu ${di+1} (câu ${oi+1} đề gốc)</div>
+      <span class="sc-badge ${ok?'sc-ok':'sc-bad'}">${ok?'✓ Đúng (+0,25đ)':'✗ Sai (+0,00đ)'}</span>
+      <div class="rc-qtxt">${q.q}${q.img||''}</div>
+      <div class="ans-list">`;
+    q.opts.forEach((opt,ki)=>{
+      const isU=ki===ua, isA=ki===q.ans;
+      if(!isU&&!isA) return;
+      let cls,tag,tc;
+      if(isA&&isU){cls='a-ok';tag='✓ Đúng';tc='atag-ok';}
+      else if(isA){cls='a-miss';tag='★ Đáp án';tc='atag-miss';}
+      else{cls='a-bad';tag='✗ Bạn chọn';tc='atag-bad';}
+      h+=`<div class="ans-row ${cls}"><span class="atag ${tc}">${tag}</span><span><b>${K[ki]}.</b> ${opt}</span></div>`;
+    });
+    if(ua<0){
+      h+=`<div class="ans-row a-bad"><span class="atag atag-bad">Bỏ trống</span><span>Chưa chọn</span></div>
+          <div class="ans-row a-miss"><span class="atag atag-miss">★ Đáp án</span><span><b>${K[q.ans]}.</b> ${q.opts[q.ans]}</span></div>`;
+    }
+    h+=`</div></div>`;
+  });
+  h+=`</div>`;
+
+  h+=`<div class="rev-sec">
+    <div class="rev-hd">Chữa đáp án – Phần II</div>`;
+  ord2.forEach((oi,di)=>{
+    const q=P2[oi]; const {right,pts}=scoreP2(oi);
+    const dispNo=P1.length+di+1;
+    const cc=pts===1.0?'ok':pts>0?'half':'bad';
+    const bc=pts===1.0?'sc-ok':pts>0?'sc-half':'sc-bad';
+    h+=`<div class="rc ${cc}">
+      <div class="rc-no">Câu ${dispNo} (${q.label} đề gốc)</div>
+      <span class="sc-badge ${bc}">+${pts.toFixed(2)}đ &nbsp;(${right}/4 ý đúng)</span>
+      <div class="rc-passage">${q.passage}</div>${q.img||''}
+      <div class="rc-qtxt">${q.q}</div>`;
+    q.items.forEach((it,ki)=>{
+      const uv=p2ans[oi][ki], cv=q.ans[ki], match=uv===cv;
+      const cvStr=cv?'<b style="color:var(--green)">Đúng ✓</b>':'<b style="color:var(--red)">Sai ✗</b>';
+      const uvStr=uv===null?'<i>Bỏ trống</i>':uv?'Đúng':'Sai';
+      h+=`<div class="tf-rev-row ${match?'tr-ok':'tr-bad'}">
+        <span class="tr-tag ${match?'tr-tag-ok':'tr-tag-bad'}">${match?'✓':'✗'}</span>
+        <span style="flex:1"><b>${it.k})</b> ${it.t}</span>
+        <span class="tr-ans">ĐA: ${cvStr}<br>Bạn: ${uvStr}</span>
+      </div>`;
+    });
+    h+=`</div>`;
+  });
+  h+=`</div>`;
+
+  h+=`<div class="res-actions">
+    <button class="btn btn-pri" onclick="retake()" style="max-width:320px;">🔄 &nbsp;Làm lại (câu hỏi xáo trộn)</button>
+  </div>`;
+
+  document.getElementById('result-body').innerHTML=h;
+  showScr('scr-result');
+  window.scrollTo(0,0);
+}
+
+function showScr(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+function retake(){
+  submitted=false; clearInterval(timerID);
+  p1ans=new Array(P1.length).fill(-1);
+  p2ans=P2.map(()=>[null,null,null,null]);
+  ord1=shuffle([...Array(P1.length).keys()]);
+  ord2=shuffle([...Array(P2.length).keys()]);
+  remaining=totalSec; drawTimer();
+  const pf=document.getElementById('progFill'); if(pf) pf.style.width='100%';
+  const tb=document.getElementById('timerBox'); if(tb) tb.classList.remove('warn','danger');
+  renderQuiz();
+  document.getElementById('doneCount').textContent='0';
+  showScr('scr-quiz'); startTimer(); window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
+
